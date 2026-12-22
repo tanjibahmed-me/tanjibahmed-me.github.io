@@ -1,69 +1,40 @@
-# Portfolio Website Update Guide
+# Tanjib Ahmed's portfolio
 
-This guide explains how to update the text, links, images, and brand sections of your website.
+The site at [tanjibahmed.me](https://tanjibahmed.me). Pushing to `main` deploys it to GitHub Pages.
 
-## 🚀 New: Synchronized Hero Animations
-The website now features a cinematic sequential reveal.
-1. **Typewriter Heading**: Animates in character-by-character first.
-2. **Delayed Reveal**: The Navbar, project mosaic, and supporting description only arrive *after* the typing finishes.
-3. **Synchronization Logic**: Controlled via the `isHeaderFinished` state in `client/pages/Index.tsx`.
+## Run it
 
-## 📂 Quick File Reference
+```bash
+pnpm install
+pnpm dev            # http://localhost:8080
+pnpm build:client   # builds the live site into dist/spa
+```
 
-All your content is located in the `client/data/` folder.
+## Where to change things
 
-| Content Type | File Location | Description |
-| :--- | :--- | :--- |
-| **Basic Info & FAQs** | `client/data/config.ts` | Name, Hero text, Email, Resume link, FAQs |
-| **Social Links** | `client/data/links.ts` | Facebook, Behance, WhatsApp, Email links |
-| **Testimonials** | `client/data/testimonials.ts` | Client reviews and names |
-| **Images** | `client/assets/` | Logo, Project images, About photo |
+| What                                                     | File                                       |
+| :------------------------------------------------------- | :----------------------------------------- |
+| Intro text, email, WhatsApp, CV link, questions          | `client/data/config.ts`                    |
+| Behance, LinkedIn, Facebook, Telegram links              | `client/data/links.ts`                     |
+| Reviews                                                  | `client/data/testimonials.ts`              |
+| Academics page, education                                | `client/data/academics.ts`                 |
+| Bio, tools, experience                                   | `client/components/portfolio/About.tsx`    |
+| Services                                                 | `client/components/portfolio/Services.tsx` |
+| Colours for light and dark mode                          | `client/global.css`                        |
+| Page title, description, Google data (email is here too) | `index.html`                               |
 
----
+## Academics page (hidden for now)
 
-## 1. Updating Hero Content (`Hero.tsx`)
+It opens at `/academics`, but nothing links to it and search engines are told to skip it. To show it, set `showAcademics` to `true` in `client/data/academics.ts`.
 
-The Hero section now uses a stabilized typewriter effect.
-*   **Text Changes**: Edit strings directly in `client/components/portfolio/Hero.tsx`.
-*   **Tool Icons**: Located in `public/tools/`. To change an icon, replace the SVG file and update the path in the `toolIcons` object inside `Hero.tsx`.
+1. Resume: put its link in `academicResume`.
+2. Network projects, certificates, applications: add them to the lists there. The comment shows the format. A section with nothing in it stays off the page.
+3. Images go in `client/assets/academics/` (make the folder the first time).
 
-## 2. Updating Basic Info & FAQs (`config.ts`)
+## Add new design work
 
-Open `client/data/config.ts`. You can change:
+1. Put the full-quality image in a folder under `client/assets/projects/`: `logos`, `thumbnails`, `socials` or `other`.
+2. Add its title to `client/data/work-titles.json`. The order there is the order on the site. Use `null` to hide an image.
+3. Run `pnpm images`, or just start or build the site. Compressed copies go to `public/work/`; your originals are never changed.
 
-*   **`logoText`**: The name displayed in the top left (e.g., "TANJIB AHMED.").
-*   **`inquiryEmail`**: The email address shown in the contact section.
-*   **`faqs`**: A list of Question & Answer pairs.
-
-## 3. Updating Social Links (`links.ts`)
-
-Open `client/data/links.ts`.
-
-*   **Edit Links**: Change the `href` value to your profile URL.
-*   **Email**: The email link automatically copies the address to the clipboard.
-
-## 4. Updating Testimonials (`testimonials.ts`)
-
-Open `client/data/testimonials.ts`.
-
-*   **Add/Edit Review**: Update the `quote`, `author`, and `role`.
-
-## 5. Updating Images
-
-### Logo
-*   Place your logo image (PNG or JPG) in `client/assets/logo/`.
-*   The site typically uses the first image found in that folder.
-
-### About Photo
-*   Place your portrait photo in `client/assets/about/`.
-
-### Project Thumbnails (Hero)
-*   The floating "mosaic" cards in the Hero section use images from your project list. 
-*   They are automatically pulled from `thumbnailList`/`logoList`.
-
----
-
-## 💡 Tips
-*   **Quotes**: text must be inside double quotes `"like this"`.
-*   **State Sync**: If you add new elements that should only appear after the heading, use the `isHeaderFinished` prop.
-*   **Saving**: After saving a file (Ctrl+S), the website updates automatically if it's running.
+The scattered cards in the intro are listed at the top of `client/components/portfolio/Hero.tsx`.

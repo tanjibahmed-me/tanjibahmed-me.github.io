@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://www.tanjibahmed.me/sitemap.xml
+Sitemap: https://tanjibahmed.me/sitemap.xml

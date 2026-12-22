@@ -1,6 +1,6 @@
 {
   "name": "tanjib-ahmed.github.io",
-  "homepage": "https://www.tanjibahmed.me",
+  "homepage": "https://tanjibahmed.me",
   "private": true,
   "type": "module",
   "pkg": {
@@ -12,9 +12,10 @@
     ]
   },
   "scripts": {
-    "dev": "vite",
+    "images": "node scripts/optimize-images.js",
+    "dev": "npm run images && vite",
     "build": "npm run build:client && npm run build:server",
-    "build:client": "vite build",
+    "build:client": "npm run images && vite build && vite build --ssr client/entry-server.tsx --outDir dist/ssr && node scripts/prerender.js",
     "build:server": "vite build --config vite.config.server.ts",
     "start": "node dist/server/node-build.mjs",
     "test": "vitest --run",

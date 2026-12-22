@@ -1,58 +1,108 @@
-import sharp from 'sharp';
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
+// Makes web-sized WebP copies of everything in client/assets and a manifest the site reads.
+// Originals are never modified. Runs automatically before `dev` and `build:client`.
+import sharp from "sharp";
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const outDir = path.join(root, "public/work");
+const manifestPath = path.join(root, "client/data/work.generated.json");
+const titles = JSON.parse(
+  fs.readFileSync(path.join(root, "client/data/work-titles.json"), "utf8"),
+);
 
-// Target directory: client/assets/projects/other
-const targetDir = path.resolve(__dirname, '../client/assets/projects/other');
+const sources = {
+  logos: "projects/logos",
+  thumbnails: "projects/thumbnails",
+  socials: "projects/socials",
+  other: "projects/other",
+  about: "about",
+  logo: "logo",
+  academics: "academics",
+};
 
-if (!fs.existsSync(targetDir)) {
-    console.error(`Target directory not found: ${targetDir}`);
-    process.exit(1);
+const slug = (s) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+const jobs = Object.entries(sources).flatMap(([category, dir]) => {
+  const full = path.join(root, "client/assets", dir);
+  if (!fs.existsSync(full)) return [];
+  return fs
+    .readdirSync(full)
+    .filter((f) => /\.(jpe?g|png|webp)$/i.test(f))
+    .map((file) => ({ category, file, input: path.join(full, file) }))
+    .filter(({ file }) => titles[`${category}/${file}`] !== null);
+});
+
+fs.mkdirSync(outDir, { recursive: true });
+
+async function resize(input, output, size, quality) {
+  const fresh =
+    fs.existsSync(output) &&
+    fs.statSync(output).mtimeMs > fs.statSync(input).mtimeMs;
+  if (!fresh) {
+    await sharp(input)
+      .rotate()
+      .resize(size, size, { fit: "inside", withoutEnlargement: true })
+      .webp({ quality, smartSubsample: true })
+      .toFile(output);
+  }
+  const { width, height } = await sharp(output).metadata();
+  return { width, height };
 }
 
-async function optimizeImages() {
-    const files = fs.readdirSync(targetDir);
-
-    for (const file of files) {
-        if (file.match(/\.(jpg|jpeg|png|webp)$/i)) {
-            const filePath = path.join(targetDir, file);
-            const tempFilePath = path.join(targetDir, `temp-${file}`);
-
-            try {
-                const originalSize = fs.statSync(filePath).size;
-                console.log(`Optimizing ${file} (${(originalSize / 1024 / 1024).toFixed(2)} MB)...`);
-
-                // Process to buffer first
-                const buffer = await sharp(filePath)
-                    .resize(1920, 1920, { // Max width/height
-                        fit: 'inside',
-                        withoutEnlargement: true
-                    })
-                    .jpeg({ quality: 80, mozjpeg: true })
-                    .toBuffer();
-
-                // Write to temp file
-                fs.writeFileSync(tempFilePath, buffer);
-
-                // Replace original
-                // fs.renameSync(tempFilePath, filePath); // This might still fail if locked
-                // Let's try copy and delete
-                fs.copyFileSync(tempFilePath, filePath);
-                fs.unlinkSync(tempFilePath);
-
-                const newSize = fs.statSync(filePath).size;
-                console.log(`  -> Done! New size: ${(newSize / 1024 / 1024).toFixed(2)} MB (${((1 - newSize / originalSize) * 100).toFixed(0)}% reduction)`);
-            } catch (err) {
-                console.error(`  -> Error optimizing ${file}:`, err);
-                // Clean up temp if exists
-                if (fs.existsSync(tempFilePath)) fs.unlinkSync(tempFilePath);
-            }
-        }
-    }
+async function run({ category, file, input }) {
+  const key = `${category}/${file}`;
+  const name = `${category}-${slug(path.parse(file).name)}`;
+  const sm = await resize(input, path.join(outDir, `${name}-sm.webp`), 720, 84);
+  const lg = await resize(input, path.join(outDir, `${name}.webp`), 1920, 90);
+  return {
+    key,
+    category,
+    title: titles[key] ?? path.parse(file).name.replace(/[-_]+/g, " "),
+    src: `/work/${name}.webp`,
+    small: `/work/${name}-sm.webp`,
+    smallWidth: sm.width,
+    width: lg.width,
+    height: lg.height,
+  };
 }
 
-optimizeImages();
+const items = [];
+const queue = [...jobs];
+await Promise.all(
+  Array.from({ length: 4 }, async () => {
+    for (let job; (job = queue.shift()); ) items.push(await run(job));
+  }),
+);
+
+if (new Set(items.map((i) => i.src)).size !== items.length) {
+  throw new Error("Two images share a file name. Rename one of them.");
+}
+
+// Order follows work-titles.json; files not listed there go last.
+const order = Object.keys(titles);
+const rank = (k) => (order.includes(k) ? order.indexOf(k) : order.length);
+items.sort((a, b) => rank(a.key) - rank(b.key) || a.key.localeCompare(b.key));
+
+const logo = jobs.find((j) => j.category === "logo");
+if (logo) {
+  await sharp(logo.input)
+    .resize(96, 96)
+    .png()
+    .toFile(path.join(outDir, "favicon.png"));
+}
+
+fs.writeFileSync(manifestPath, JSON.stringify(items, null, 2) + "\n");
+
+const mb = (files) =>
+  (files.reduce((n, f) => n + fs.statSync(f).size, 0) / 1e6).toFixed(1);
+console.log(
+  `${items.length} images: originals ${mb(jobs.map((j) => j.input))} MB, ` +
+    `full ${mb(items.map((i) => path.join(root, "public", i.src)))} MB, ` +
+    `small ${mb(items.map((i) => path.join(root, "public", i.small)))} MB`,
+);

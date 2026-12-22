@@ -4,7 +4,7 @@ import path from "path";
 import { createServer } from "./server";
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, isSsrBuild }) => {
   console.log('Building for mode:', mode);
   return {
     base: mode === "production" ? "/" : "/",
@@ -18,6 +18,7 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       outDir: "dist/spa",
+      copyPublicDir: !isSsrBuild,
     },
     plugins: [react(), expressPlugin()],
     resolve: {

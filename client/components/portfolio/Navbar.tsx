@@ -1,132 +1,146 @@
-import { motion, AnimatePresence } from "framer-motion";
-import { Link } from "react-router-dom";
-import { useState, useEffect } from "react";
-import { Menu, X, ArrowUpRight } from "lucide-react";
-import { siteConfig } from "@/data/config";
-import profilePhoto from "@/assets/logo/photo_2024-09-16_23-58-58 copys 2.png";
+import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { useTheme } from "next-themes";
+import { Menu, Moon, Sun, X } from "lucide-react";
+import { showAcademics } from "@/data/academics";
+import { byCategory } from "@/data/work";
 
-export const Navbar = ({ isHeaderFinished }: { isHeaderFinished: boolean }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
+const menuItems = [
+  { label: "Work", href: "/#work" },
+  { label: "Services", href: "/#services" },
+  { label: "Reviews", href: "/#testimonials" },
+  { label: "About", href: "/#about" },
+  { label: "Questions", href: "/#faq" },
+  ...(showAcademics ? [{ label: "Academics", href: "/academics" }] : []),
+];
+
+const photo = byCategory("logo")[0];
+
+const ThemeToggle = () => {
+  const { resolvedTheme, setTheme } = useTheme();
+  const flip = () => {
+    const change = () => setTheme(resolvedTheme === "dark" ? "light" : "dark");
+    // Cross-fade the two themes where the browser can.
+    if ("startViewTransition" in document)
+      document.startViewTransition(() => flushSync(change));
+    else change();
+  };
+  return (
+    <button
+      type="button"
+      onClick={flip}
+      aria-label="Switch between light and dark mode"
+      className="grid size-11 place-items-center rounded-full transition-colors hover:bg-foreground/10 active:bg-foreground/15"
+    >
+      <Moon aria-hidden className="size-5 dark:hidden" />
+      <Sun aria-hidden className="hidden size-5 dark:block" />
+    </button>
+  );
+};
+
+export const Navbar = () => {
+  const [open, setOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      toggleRef.current?.focus();
     };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const menuItems = [
-    { label: "Home", href: "#" },
-    { label: "Portfolio", href: "#work" },
-    { label: "Services", href: "#services" },
-    { label: "Testimonials", href: "#testimonials" },
-    { label: "About Me", href: "#about" },
-  ];
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
-    <>
-      <header className={`fixed top-0 left-0 w-full z-[100] transition-all duration-500 flex justify-center ${isScrolled ? 'py-8 px-6' : 'py-0 px-0 bg-transparent backdrop-blur-none'} ${!isHeaderFinished ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
-        <motion.nav
-          initial={{ y: -100, opacity: 0 }}
-          animate={isHeaderFinished ? { y: 0, opacity: 1 } : { y: -100, opacity: 0 }}
-          transition={{ duration: 0.8, ease: [0.21, 0.47, 0.32, 0.98] }}
-          className={`transition-all duration-500 flex items-center ${isScrolled
-            ? 'bg-[#121212]/80 backdrop-blur-2xl shadow-2xl w-full max-w-4xl rounded-[2rem] border border-white/10 h-16 px-8 gap-8'
-            : 'w-full max-w-7xl rounded-none border-none h-24 px-10 gap-10'
-            }`}
+    <header className="sticky top-0 z-40 border-b bg-background/95 md:bg-background/85 md:backdrop-blur-xl">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-full focus:bg-card focus:px-4 focus:py-2"
+      >
+        Skip to content
+      </a>
+      <div className="wrap flex h-16 items-center justify-between gap-4">
+        <a
+          href="/"
+          className="flex min-h-11 items-center gap-2.5 whitespace-nowrap font-display font-semibold min-[360px]:text-lg"
         >
-          {/* Logo */}
-          <div className="flex-1 flex justify-start">
-            <Link to="/" className="flex items-center gap-4 group shrink-0">
-              <div className={`rounded-[1.25rem] overflow-hidden border-2 border-primary/20 shadow-[0_0_20px_rgba(var(--primary),0.2)] transition-all duration-500 ${isScrolled ? 'w-10 h-10' : 'w-12 h-12'}`}>
-                <img src={profilePhoto} alt="Tanjib" className="w-full h-full object-cover" />
-              </div>
-              <span className={`text-white font-display font-black tracking-tighter uppercase whitespace-nowrap transition-all duration-500 ${isScrolled ? 'text-sm' : 'text-base'}`}>
-                TANJIB <span className="text-primary">AHMED.</span>
-              </span>
-            </Link>
-          </div>
+          {photo && (
+            <img
+              src={photo.small}
+              alt=""
+              width={36}
+              height={36}
+              className="size-9 rounded-xl object-cover"
+            />
+          )}
+          Tanjib Ahmed
+        </a>
 
-          {/* Desktop Menu */}
-          <div className="hidden md:flex items-center justify-center gap-1">
+        <nav aria-label="Main" className="hidden lg:block">
+          <ul className="flex">
             {menuItems.map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                className={`px-4 py-2 font-bold text-white/50 hover:text-white transition-all duration-500 ${isScrolled ? 'text-[12px]' : 'text-[14px]'}`}
-              >
-                {item.label}
-              </a>
-            ))}
-          </div>
-
-          {/* Action Button */}
-          <div className="flex-1 flex justify-end">
-            <a
-              href="#contact"
-              className={`hidden lg:flex items-center gap-3 rounded-[1.5rem] font-black bg-primary text-white hover:bg-primary/90 transition-all duration-500 shadow-[0_0_25px_rgba(var(--primary),0.3)] ${isScrolled ? 'px-6 py-2.5 text-[12px]' : 'px-8 py-3.5 text-[14px]'}`}
-            >
-              Get in touch
-              <ArrowUpRight className="ml-1 w-4 h-4" />
-            </a>
-
-            {/* Mobile Toggle */}
-            <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="md:hidden p-2 text-white/60 hover:text-white transition-colors"
-            >
-              {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-          </div>
-        </motion.nav>
-      </header>
-
-      {/* Mobile Menu Overlay */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, backdropFilter: "blur(0px)" }}
-            animate={{ opacity: 1, backdropFilter: "blur(20px)" }}
-            exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
-            className="md:hidden fixed inset-0 z-[110] bg-[#0A0A0A]/90 flex flex-col items-center justify-center p-6"
-          >
-            <button
-              onClick={() => setIsOpen(false)}
-              className="absolute top-10 right-10 p-3 text-white/60 hover:text-white bg-white/5 border border-white/10 rounded-full"
-            >
-              <X className="w-6 h-6" />
-            </button>
-
-            <div className="flex flex-col gap-8 text-center">
-              {menuItems.map((item, idx) => (
-                <motion.a
-                  key={item.label}
+              <li key={item.href}>
+                <a
                   href={item.href}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: idx * 0.1 }}
-                  onClick={() => setIsOpen(false)}
-                  className="text-4xl font-display font-black text-white hover:text-primary transition-colors"
+                  className="flex min-h-11 items-center px-3 text-sm text-muted-foreground transition-colors hover:text-foreground lg:px-4"
                 >
                   {item.label}
-                </motion.a>
-              ))}
-              <motion.a
-                href="#contact"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5 }}
-                onClick={() => setIsOpen(false)}
-                className="mt-4 px-10 py-5 rounded-full text-xl font-black bg-primary text-white"
-              >
-                Let's Talk
-              </motion.a>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="flex items-center gap-1">
+          <ThemeToggle />
+          <a
+            href="/#contact"
+            className="btn btn-quiet hidden min-h-11 px-5 text-sm sm:inline-flex"
+          >
+            Contact
+          </a>
+          <button
+            ref={toggleRef}
+            type="button"
+            onClick={() => setOpen(!open)}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            className="flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-medium active:bg-foreground/10 lg:hidden"
+          >
+            {open ? (
+              <X aria-hidden className="size-5" />
+            ) : (
+              <Menu aria-hidden className="size-5" />
+            )}
+            {open ? "Close" : "Menu"}
+          </button>
+        </div>
+      </div>
+
+      <nav
+        id="mobile-menu"
+        aria-label="Mobile"
+        hidden={!open}
+        className="border-t duration-300 animate-in fade-in-0 slide-in-from-top-2 lg:hidden"
+      >
+        <ul className="wrap py-3">
+          {[...menuItems, { label: "Contact", href: "/#contact" }].map(
+            (item) => (
+              <li key={item.href}>
+                <a
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  className="flex min-h-12 items-center font-display text-2xl font-medium active:text-muted-foreground"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ),
+          )}
+        </ul>
+      </nav>
+    </header>
   );
 };

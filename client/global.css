@@ -1,187 +1,172 @@
-/** @import must precede all other statements */
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap");
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    /* Dotstroke Inspired Deep Dark Theme as Default */
-    --background: 0 0% 5.1%;
-    /* #0D0D0D */
-    --foreground: 210 40% 98%;
-
-    --card: 0 0% 10.2%;
-    /* #1A1A1A */
-    --card-foreground: 210 40% 98%;
-
-    --popover: 0 0% 10.2%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 263.4 70% 50.4%;
-    /* Purple Accent */
-    --primary-foreground: 210 40% 98%;
-
-    --secondary: 0 0% 14.9%;
-    /* #262626 */
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.1%;
-    /* #A1A1A1 */
-
-    --accent: 0 0% 14.9%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 263.4 70% 50.4%;
-
-    --radius: 1.5rem;
-    /* Increased base radius for pill shapes */
+    --background: 270 14% 97%;
+    --foreground: 260 10% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 260 10% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 260 10% 10%;
+    /* Brand purple: main button and links only */
+    --primary: 263 70% 50%;
+    --primary-foreground: 0 0% 100%;
+    --link: 263 70% 46%;
+    --secondary: 265 12% 92%;
+    --secondary-foreground: 260 10% 10%;
+    --muted: 265 12% 92%;
+    --muted-foreground: 260 6% 38%;
+    --accent: 265 12% 92%;
+    --accent-foreground: 260 10% 10%;
+    --destructive: 0 72% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 260 8% 87%;
+    --input: 260 8% 55%;
+    --ring: 263 70% 50%;
+    --radius: 1.25rem;
+    color-scheme: light;
   }
 
-  /* Since it's a forced dark theme, .dark can just map to root if toggled */
   .dark {
-    --background: 0 0% 5.1%;
-    --foreground: 210 40% 98%;
-
-    --card: 0 0% 10.2%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 0 0% 10.2%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 263.4 70% 50.4%;
-    --primary-foreground: 210 40% 98%;
-
-    --secondary: 0 0% 14.9%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.1%;
-
-    --accent: 0 0% 14.9%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 263.4 70% 50.4%;
+    --background: 260 12% 5%;
+    --foreground: 260 14% 96%;
+    --card: 260 8% 11%;
+    --card-foreground: 260 14% 96%;
+    --popover: 260 8% 11%;
+    --popover-foreground: 260 14% 96%;
+    --primary: 263 75% 58%;
+    --primary-foreground: 0 0% 100%;
+    --link: 263 90% 78%;
+    --secondary: 260 7% 17%;
+    --secondary-foreground: 260 14% 96%;
+    --muted: 260 7% 17%;
+    --muted-foreground: 260 7% 68%;
+    --accent: 260 7% 17%;
+    --accent-foreground: 260 14% 96%;
+    --destructive: 0 80% 70%;
+    --destructive-foreground: 260 12% 5%;
+    --border: 260 6% 20%;
+    --input: 260 6% 45%;
+    --ring: 263 90% 78%;
+    color-scheme: dark;
   }
-}
 
-@layer base {
   * {
     @apply border-border;
   }
 
   html {
-    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
   }
 
   body {
-    @apply bg-background text-foreground relative min-h-screen antialiased selection:bg-primary/30;
+    @apply bg-background font-sans text-foreground antialiased;
   }
 
-  /* Fixed subtle noise overlay */
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 50;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-    opacity: 0.05;
-    mix-blend-mode: overlay;
-  }
-
-  /* Typography Scale */
   h1,
   h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    @apply font-display tracking-tight scroll-m-20;
-  }
-
-  h1 {
-    @apply text-4xl font-extrabold lg:text-5xl;
-  }
-
-  h2 {
-    @apply text-3xl font-semibold first:mt-0;
-  }
-
   h3 {
-    @apply text-2xl font-semibold;
+    @apply font-display tracking-tight;
+    text-wrap: balance;
   }
 
-  p {
-    @apply leading-7 [&:not(:first-child)]:mt-6;
+  a[href],
+  button,
+  summary {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 3px solid hsl(var(--ring));
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 }
 
-/* Custom Utilities */
+@layer components {
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 font-medium transition-[background-color,transform] duration-200 active:scale-[0.97];
+  }
+  .btn-primary {
+    @apply bg-primary text-primary-foreground hover:bg-primary/85;
+  }
+  .btn-quiet {
+    @apply bg-secondary text-secondary-foreground hover:bg-foreground/15;
+  }
+  .section-title {
+    @apply text-4xl font-semibold leading-[1.05] sm:text-5xl lg:text-6xl;
+  }
+  .wrap {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+  /* A print lying on the desk: set --tilt, it straightens when you reach for it. */
+  .print {
+    transform: rotate(var(--tilt, 0deg));
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .print:hover,
+  .print:focus-visible {
+    transform: rotate(0deg) scale(1.03);
+    z-index: 10;
+  }
+}
+
 @layer utilities {
-  .font-display {
-    font-family: 'Outfit', sans-serif;
+  .no-scrollbar {
+    scrollbar-width: none;
   }
-
-  .font-sans {
-    font-family: 'Inter', sans-serif;
-  }
-
-  .glass {
-    @apply bg-background/60 backdrop-blur-md border border-white/10 shadow-lg;
-  }
-
-  .glass-card {
-    @apply bg-card/40 backdrop-blur-sm border border-white/5 hover:border-primary/50 transition-all duration-300;
-  }
-
-  .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-white via-primary to-purple-400;
-  }
-
-  .text-stroke {
-    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.2);
-    color: transparent;
-  }
-
-  .neon-glow {
-    box-shadow: 0 0 120px 20px hsl(var(--primary) / 0.4);
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }
 
-/* Animations */
-html {
-  scroll-behavior: smooth;
+/* Hero prints land one after another, once. */
+@keyframes deal {
+  from {
+    opacity: 0;
+    translate: 0 80px;
+    scale: 0.9;
+  }
 }
 
-::selection {
-  @apply bg-primary/30 text-white;
+@keyframes rise {
+  from {
+    opacity: 0.3;
+    translate: 0 56px;
+  }
 }
 
-::-webkit-scrollbar {
-  width: 10px;
+@media (prefers-reduced-motion: no-preference) {
+  .deal {
+    animation: deal 1s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  /* Cards rise with the scroll. lib/rise.ts covers browsers without scroll timelines. */
+  @supports (animation-timeline: view()) {
+    .rise {
+      animation: rise linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+  }
 }
 
-::-webkit-scrollbar-track {
-  @apply bg-background;
-}
-
-::-webkit-scrollbar-thumb {
-  @apply bg-muted rounded-full;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  @apply bg-muted-foreground;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

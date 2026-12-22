@@ -1,11 +1,27 @@
-import { Instagram, Linkedin, Twitter, Mail, Facebook } from "lucide-react";
-import { BehanceIcon, WhatsAppIcon, TelegramIcon } from "@/components/icons";
+import { Facebook, Linkedin } from "lucide-react";
+import { BehanceIcon, TelegramIcon } from "@/components/icons";
+
+export const whatsappUrl = "https://wa.me/8801815782269";
 
 export const socialLinks = [
-    { icon: Facebook, href: "https://www.facebook.com/ta.asif20", label: "Facebook" },
-    { icon: BehanceIcon, href: "https://www.behance.net/tanjibasif", label: "Behance", footerOnly: true },
-    { icon: WhatsAppIcon, href: "https://wa.me/+8801815782269", label: "WhatsApp" },
-    { icon: TelegramIcon, href: "https://t.me/taasif20", label: "Telegram" },
-    { icon: Linkedin, href: "https://www.linkedin.com/in/tanjib-ahmed/", label: "LinkedIn" },
-    { icon: Mail, href: "tanjib.tanjib204@gmail.com", label: "Email", excludeFromFooter: true },
+  {
+    icon: BehanceIcon,
+    href: "https://www.behance.net/tanjibahmed-me",
+    label: "Behance",
+  },
+  {
+    icon: Linkedin,
+    href: "https://www.linkedin.com/in/tanjibahmed-me/",
+    label: "LinkedIn",
+  },
+  {
+    icon: Facebook,
+    href: "https://www.facebook.com/tanjibahmed.me",
+    label: "Facebook",
+  },
+  {
+    icon: TelegramIcon,
+    href: "https://t.me/tanjibahmed_me",
+    label: "Telegram",
+  },
 ];

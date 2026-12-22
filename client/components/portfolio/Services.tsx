@@ -1,72 +1,84 @@
-import { motion } from "framer-motion";
-import { Palette, Layers, Monitor, PenTool, LayoutTemplate, MessageSquare } from "lucide-react";
+import { pick } from "@/data/work";
+import { rise } from "@/lib/rise";
 
-const skills = [
+// The two services with the most work behind them get the big cards.
+const services = [
   {
-    icon: <Palette className="w-8 h-8" />,
-    title: "Social Media Design",
-    description: "I make posts for Facebook and Instagram. This helps your brand get noticed."
+    title: "Social media posts",
+    text: "Posts and ads for Facebook and Instagram, sized and ready to publish.",
+    art: pick(
+      "socials/hidayah-shop-2025-semibold.jpg",
+      "socials/sahabi.png",
+      "socials/new year 2025 copy.jpg",
+    ),
+    className: "md:col-span-7",
   },
   {
-    icon: <Layers className="w-8 h-8" />,
-    title: "Print Design",
-    description: "I design flyers, posters, and brochures. These are ready for you to print."
+    title: "Logos and brand identity",
+    text: "A logo, its colours and the rules for using it, in Bangla or English.",
+    art: pick("logos/tudum-01.jpg", "logos/coco logo text firy.jpg"),
+    className: "md:col-span-5",
   },
   {
-    icon: <Monitor className="w-8 h-8" />,
-    title: "Website Graphics",
-    description: "I make custom shapes and images for your website. They make your site look great."
+    title: "YouTube thumbnails",
+    text: "Bold thumbnails and stream screens for gaming channels.",
+    art: pick("thumbnails/overwatch-2-reaper copy.jpg"),
+    className: "md:col-span-4",
   },
   {
-    icon: <PenTool className="w-8 h-8" />,
-    title: "Branding & Identity",
-    description: "I design logos and brand guides. These help tell your story to the world."
+    title: "Print and merch",
+    text: "Flyers, business cards, signboards, jerseys and T-shirts.",
+    art: pick("other/bt102.jpg"),
+    className: "md:col-span-4",
   },
   {
-    icon: <LayoutTemplate className="w-8 h-8" />,
-    title: "UI/UX Design",
-    description: "I design screens for apps and websites. I make them easy to use."
+    title: "Web and app graphics",
+    text: "Screens, banners and images for websites and apps.",
+    art: pick("other/oter-app.jpg"),
+    className: "md:col-span-4",
   },
-  {
-    icon: <MessageSquare className="w-8 h-8" />,
-    title: "Soft Skills",
-    description: "I talk well with clients and work great in teams. I also finish work on time."
-  }
 ];
 
-export const Services = () => {
-  return (
-    <section id="services" className="py-24 px-6 relative">
-      <div className="absolute inset-0 bg-primary/5 -skew-y-3 transform origin-top-left -z-10" />
-      <div className="container mx-auto">
-        <div className="max-w-2xl mb-12 md:mb-20">
-          <h2 className="text-3xl sm:text-5xl md:text-6xl font-display font-extrabold mb-6 bg-gradient-to-br from-violet-300 via-primary to-purple-400 bg-clip-text text-transparent pb-2 leading-tight">What I Can Do</h2>
-          <p className="text-lg text-muted-foreground leading-relaxed">
-            I solve problems and make cool things using Adobe tools.
-          </p>
-        </div>
+const tilts = [-6, 4, -3];
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {skills.map((skill, index) => (
-            <motion.div
-              key={skill.title}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: index * 0.1 }}
-              viewport={{ once: true }}
-              className="group p-8 glass-card rounded-[2rem] hover:-translate-y-2"
-            >
-              <div className="mb-6 w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white group-hover:scale-110 transition-all duration-500">
-                {skill.icon}
-              </div>
-              <h3 className="text-2xl font-display font-bold mb-3 group-hover:text-primary transition-colors">{skill.title}</h3>
-              <p className="text-muted-foreground leading-relaxed">
-                {skill.description}
+export const Services = () => (
+  <section id="services" className="py-20 sm:py-28">
+    <div className="wrap">
+      <h2 className="section-title max-w-2xl">What I can make for you</h2>
+      <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">
+        I work from Dhaka and take graphic design projects from anywhere in
+        Bangladesh or abroad.
+      </p>
+      <div className="mt-10 grid gap-4 sm:mt-14 md:grid-cols-12 md:gap-5">
+        {services.map((s) => (
+          <article
+            key={s.title}
+            ref={rise}
+            className={`rise flex flex-col overflow-hidden rounded-[2rem] bg-card ${s.className}`}
+          >
+            <div className="p-7 sm:p-8">
+              <h3 className="text-2xl font-semibold">{s.title}</h3>
+              <p className="mt-2 leading-relaxed text-muted-foreground">
+                {s.text}
               </p>
-            </motion.div>
-          ))}
-        </div>
+            </div>
+            <div className="mt-auto flex h-52 justify-center px-6 sm:h-60">
+              {s.art.map((work, i) => (
+                <img
+                  key={work.key}
+                  src={work.small}
+                  alt=""
+                  width={work.width}
+                  height={work.height}
+                  loading="lazy"
+                  style={{ "--tilt": `${tilts[i]}deg` } as React.CSSProperties}
+                  className={`print h-64 w-auto max-w-none rounded-2xl border object-cover sm:h-72 ${i ? "-ml-24" : ""}`}
+                />
+              ))}
+            </div>
+          </article>
+        ))}
       </div>
-    </section>
-  );
-};
+    </div>
+  </section>
+);
