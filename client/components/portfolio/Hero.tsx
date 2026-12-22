@@ -142,14 +142,30 @@ export const Hero = () => {
   const desk = useRef<HTMLElement>(null);
   const [messy, setMessy] = useState(false);
   const [round, setRound] = useState(0);
-  const [still, setStill] = useState(false);
+  const [still, setStill] = useState(true);
 
   // Dealt after load: the prerendered page is the same for everyone.
   const [hand, setHand] = useState<Spot[]>([]);
 
   useEffect(() => {
     setHand(deal());
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) setStill(true);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setStill(false);
+    // Without a working GPU the lines slow the page down, so they stop there.
+    let frame = 0;
+    const gaps: number[] = [];
+    const watch = (last: number) => (now: number) => {
+      gaps.push(now - last);
+      if (gaps.length < 40) frame = requestAnimationFrame(watch(now));
+      else if (gaps.sort((a, b) => a - b)[20] > 25) setStill(true);
+    };
+    const settled = setTimeout(() => {
+      frame = requestAnimationFrame(watch(performance.now()));
+    }, 2000);
+    return () => {
+      clearTimeout(settled);
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
   return (

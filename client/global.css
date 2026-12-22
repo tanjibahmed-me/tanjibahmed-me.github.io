@@ -147,6 +147,41 @@
   }
 }
 
+/* The pen lines behind the hero sway slowly, each at its own pace. */
+@keyframes sway-a {
+  from {
+    transform: translate(-1.5%, -3%) rotate(-1.2deg) scaleY(0.85);
+  }
+  to {
+    transform: translate(1.5%, 3%) rotate(1.2deg) scaleY(1.15);
+  }
+}
+@keyframes sway-b {
+  from {
+    transform: translate(1.5%, 3%) rotate(1deg) scaleY(1.1);
+  }
+  to {
+    transform: translate(-1.5%, -4%) rotate(-1.4deg) scaleY(0.85);
+  }
+}
+@keyframes sway-c {
+  from {
+    transform: translate(-1%, -2%) rotate(-1deg);
+  }
+  to {
+    transform: translate(1%, 2.5%) rotate(1deg);
+  }
+}
+.sway-a {
+  animation: sway-a 9s ease-in-out infinite alternate;
+}
+.sway-b {
+  animation: sway-b 11s ease-in-out infinite alternate;
+}
+.sway-c {
+  animation: sway-c 7s ease-in-out infinite alternate;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .deal {
     animation: deal 1s cubic-bezier(0.22, 1, 0.36, 1) backwards;
@@ -168,5 +203,11 @@
   ::view-transition-new(*) {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+  /* Paused until someone presses play. */
+  .sway-a,
+  .sway-b,
+  .sway-c {
+    animation-duration: 10s !important;
   }
 }

@@ -1,5 +1,3 @@
-import { useEffect, useRef } from "react";
-
 // Pen-tool curves behind the hero. Each point: x, y, handle angle (deg), handle length.
 type Point = readonly [number, number, number, number];
 const curves: readonly (readonly Point[])[] = [
@@ -28,12 +26,9 @@ const curves: readonly (readonly Point[])[] = [
 
 const n = (v: number) => v.toFixed(1);
 
-const draw = (points: readonly Point[], seed: number, t: number) => {
-  const at = points.map(([x, y, angle, length], i) => {
-    const phase = seed * 2 + i * 1.7;
-    const px = x + Math.sin(t * 0.31 + phase) * 26;
-    const py = y + Math.sin(t * 0.43 + phase * 1.3) * 38;
-    const a = ((angle + Math.sin(t * 0.37 + phase) * 16) * Math.PI) / 180;
+const draw = (points: readonly Point[]) => {
+  const at = points.map(([px, py, angle, length]) => {
+    const a = (angle * Math.PI) / 180;
     return { px, py, hx: Math.cos(a) * length, hy: Math.sin(a) * length };
   });
   const line = at
@@ -59,68 +54,45 @@ const draw = (points: readonly Point[], seed: number, t: number) => {
   const anchors = at
     .map(({ px, py }) => `M${n(px - 5)} ${n(py - 5)}h10v10h-10z`)
     .join("");
-  return [line, handles, anchors];
+  return { line, handles, anchors };
 };
 
-const frameAt = (t: number) => {
-  const [a, b, selected] = curves.map((c, i) => draw(c, i, t));
-  return [a[0], b[0], ...selected];
-};
-
-const first = frameAt(0);
-const styles = [
-  "stroke-foreground/20",
-  "stroke-foreground/20",
-  "stroke-link/80",
-  "stroke-link/60",
-  "fill-background stroke-link",
+const [a, b, selected] = curves.map(draw);
+const layers = [
+  { sway: "sway-a", paths: [[a.line, "stroke-foreground/20"]] },
+  { sway: "sway-b", paths: [[b.line, "stroke-foreground/20"]] },
+  {
+    sway: "sway-c",
+    paths: [
+      [selected.line, "stroke-link/80"],
+      [selected.handles, "stroke-link/60"],
+      [selected.anchors, "fill-background stroke-link"],
+    ],
+  },
 ];
 
-export const PenLines = ({ paused }: { paused: boolean }) => {
-  const ref = useRef<SVGSVGElement>(null);
-  const time = useRef(0);
-
-  useEffect(() => {
-    const svg = ref.current;
-    if (!svg || paused) return;
-    let frame = 0;
-    let last = 0;
-    const tick = (now: number) => {
-      time.current += Math.min(now - last, 50) / 1000;
-      last = now;
-      frameAt(time.current).forEach((d, i) =>
-        svg.children[i].setAttribute("d", d),
-      );
-      frame = requestAnimationFrame(tick);
-    };
-    const seen = new IntersectionObserver(([entry]) => {
-      cancelAnimationFrame(frame);
-      if (entry.isIntersecting) frame = requestAnimationFrame(tick);
-    });
-    seen.observe(svg);
-    return () => {
-      cancelAnimationFrame(frame);
-      seen.disconnect();
-    };
-  }, [paused]);
-
-  return (
-    <svg
-      ref={ref}
-      aria-hidden
-      viewBox="0 0 1440 900"
-      preserveAspectRatio="xMidYMid slice"
-      className="pointer-events-none absolute inset-0 -z-10 size-full will-change-transform"
-    >
-      {first.map((d, i) => (
-        <path
-          key={i}
-          d={d}
-          fill="none"
-          strokeWidth={1.5}
-          className={styles[i]}
-        />
-      ))}
-    </svg>
-  );
-};
+// Each curve is its own layer that only gets moved. Redrawing the paths every
+// frame took over half the GPU's time.
+export const PenLines = ({ paused }: { paused: boolean }) => (
+  <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+    {layers.map(({ sway, paths }) => (
+      <svg
+        key={sway}
+        viewBox="0 0 1440 900"
+        preserveAspectRatio="xMidYMid slice"
+        style={{ animationPlayState: paused ? "paused" : "running" }}
+        className={`${sway} absolute inset-0 size-full overflow-visible will-change-transform`}
+      >
+        {paths.map(([d, className]) => (
+          <path
+            key={className}
+            d={d}
+            fill="none"
+            strokeWidth={1.5}
+            className={className}
+          />
+        ))}
+      </svg>
+    ))}
+  </div>
+);
