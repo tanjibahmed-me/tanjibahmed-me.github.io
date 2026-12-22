@@ -59,7 +59,7 @@ export const Projects = () => {
             label="Logos"
             paused={paused}
             itemClass="h-40 rounded-[2rem] sm:h-60 sm:rounded-[3rem]"
-            sizes="240px"
+            heights={[240, 160]}
             onOpen={(index) => setOpened({ items: logos, index })}
           />
         </div>
@@ -72,7 +72,7 @@ export const Projects = () => {
             reverse
             paused={paused}
             itemClass="h-44 rounded-2xl sm:h-80 sm:rounded-3xl"
-            sizes="(min-width: 640px) 570px, 240px"
+            heights={[320, 176]}
             onOpen={(index) => setOpened({ items: thumbnails, index })}
           />
         </div>
@@ -85,7 +85,7 @@ export const Projects = () => {
             paused={paused}
             itemClass="my-3 h-64 rounded-2xl sm:h-96 sm:rounded-3xl"
             tilts={[-2.5, 1.5, -1, 3, -2, 2]}
-            sizes="(min-width: 640px) 384px, 240px"
+            heights={[384, 256]}
             onOpen={(index) => setOpened({ items: socials, index })}
           />
         </div>

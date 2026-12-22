@@ -68,7 +68,7 @@ export const Navbar = () => {
         >
           {photo && (
             <img
-              src={photo.small}
+              src={photo.tiny}
               alt=""
               width={36}
               height={36}

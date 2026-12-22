@@ -1,4 +1,4 @@
-import { pick } from "@/data/work";
+import { cardSet, pick } from "@/data/work";
 import { rise } from "@/lib/rise";
 
 // The two services with the most work behind them get the big cards.
@@ -67,6 +67,8 @@ export const Services = () => (
                 <img
                   key={work.key}
                   src={work.small}
+                  srcSet={cardSet(work)}
+                  sizes={`${Math.round((288 * work.width) / work.height)}px`}
                   alt=""
                   width={work.width}
                   height={work.height}

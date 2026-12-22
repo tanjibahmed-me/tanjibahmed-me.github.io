@@ -140,6 +140,17 @@
   }
 }
 
+/* A small bounce that never quite stops, as if the cards were hung loosely. */
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(3px) rotate(-0.8deg) scale(1.01, 0.99);
+  }
+  50% {
+    transform: translateY(-9px) rotate(0.9deg) scale(0.995, 1.01);
+  }
+}
+
 @keyframes rise {
   from {
     opacity: 0.3;
@@ -184,7 +195,9 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .deal {
-    animation: deal 1s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation:
+      deal 1s cubic-bezier(0.22, 1, 0.36, 1) backwards,
+      bob 5s ease-in-out infinite;
   }
   /* Cards rise with the scroll. lib/rise.ts covers browsers without scroll timelines. */
   @supports (animation-timeline: view()) {

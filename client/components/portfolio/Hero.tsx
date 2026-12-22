@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useDragControls } from "framer-motion";
 import { Pause, Play } from "lucide-react";
 import { siteConfig } from "@/data/config";
-import { byCategory, type Work } from "@/data/work";
+import { byCategory, cardSet, type Work } from "@/data/work";
 import { shuffle } from "@/lib/shuffle";
 import { PenLines } from "./PenLines";
 
@@ -89,15 +89,18 @@ const Card = ({
   spot,
   index,
   desk,
+  still,
   onMoved,
 }: {
   spot: Spot;
   index: number;
   desk: React.RefObject<HTMLElement>;
+  still: boolean;
   onMoved: () => void;
 }) => {
   const { work } = spot;
   const [lifted, setLifted] = useState(0);
+  const controls = useDragControls();
   return (
     <div
       className={`deal absolute md:left-[--x] md:top-[--y] md:block md:w-[--w] ${spot.phone ?? "hidden"}`}
@@ -106,13 +109,20 @@ const Card = ({
           "--x": `${spot.x}%`,
           "--y": `${spot.y}%`,
           "--w": `${spot.w}%`,
-          animationDelay: `${index * 70}ms`,
+          // First value: being dealt. Second: bobbing, each card at its own pace.
+          animationDelay: `${index * 70}ms, ${index * -1.3}s`,
+          animationDuration: `1s, ${4 + (index % 3) * 0.7}s`,
+          animationPlayState: `running, ${still ? "paused" : "running"}`,
           zIndex: lifted || index,
         } as React.CSSProperties
       }
     >
       <motion.div
         drag
+        // A finger always scrolls the page. The built-in listener would block that.
+        dragListener={false}
+        dragControls={controls}
+        onPointerDown={(e) => e.pointerType !== "touch" && controls.start(e)}
         dragConstraints={desk}
         dragElastic={0.15}
         dragTransition={{ power: 0.15, timeConstant: 160 }}
@@ -123,10 +133,12 @@ const Card = ({
           setLifted(Date.now() % 1e8);
           onMoved();
         }}
-        className="cursor-grab touch-pan-y overflow-hidden rounded-2xl border bg-card shadow-xl shadow-black/15 active:cursor-grabbing lg:rounded-3xl"
+        className="cursor-grab select-none overflow-hidden rounded-2xl border bg-card shadow-xl shadow-black/15 active:cursor-grabbing lg:rounded-3xl"
       >
         <img
           src={work.small}
+          srcSet={cardSet(work)}
+          sizes={`(min-width: 1280px) ${spot.w * 12.8}px, (min-width: 768px) ${spot.w}vw, ${spot.from === "thumbnails" ? 62 : 44}vw`}
           alt={work.title}
           width={work.width}
           height={work.height}
@@ -204,6 +216,7 @@ export const Hero = () => {
             spot={spot}
             index={i}
             desk={desk}
+            still={still}
             onMoved={() => setMessy(true)}
           />
         ))}
@@ -222,12 +235,14 @@ export const Hero = () => {
             Tidy up
           </button>
         ) : (
-          <p>Go on, drag them around.</p>
+          <p className="hidden [@media(any-pointer:fine)]:block">
+            Go on, drag them around.
+          </p>
         )}
         <button
           type="button"
           onClick={() => setStill(!still)}
-          aria-label={still ? "Play the background" : "Pause the background"}
+          aria-label={still ? "Play the motion" : "Pause the motion"}
           className="grid size-11 place-items-center rounded-full transition-colors hover:bg-foreground/10 hover:text-foreground active:bg-foreground/15"
         >
           {still ? (

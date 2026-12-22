@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { rise } from "@/lib/rise";
 import { fullRows } from "@/lib/rows";
-import type { Work } from "@/data/work";
+import { cardSet, type Work } from "@/data/work";
 
 const tilts = [-1.5, 1, 2, -1, 0.5, -2];
 
@@ -35,13 +35,15 @@ export const Wall = ({
   const rows = sizes.map((size) => {
     const from = start;
     start += size;
-    return { from, works: items.slice(from, start) };
+    const works = items.slice(from, start);
+    const ratios = works.reduce((sum, w) => sum + w.width / w.height, 0);
+    return { from, works, height: width / ratios };
   });
 
   return (
     <div className="wrap mt-6 max-w-7xl">
       <div ref={ref} className="space-y-3 sm:space-y-5">
-        {rows.map(({ from, works }) => (
+        {rows.map(({ from, works, height }) => (
           <div key={from} className="flex items-start gap-3 sm:gap-5">
             {works.map((work, i) => (
               <button
@@ -62,6 +64,8 @@ export const Wall = ({
               >
                 <img
                   src={work.small}
+                  srcSet={cardSet(work)}
+                  sizes={`${Math.round((height * work.width) / work.height)}px`}
                   alt={work.title}
                   width={work.width}
                   height={work.height}

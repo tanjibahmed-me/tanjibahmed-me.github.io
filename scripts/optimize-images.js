@@ -58,6 +58,7 @@ async function resize(input, output, size, quality) {
 async function run({ category, file, input }) {
   const key = `${category}/${file}`;
   const name = `${category}-${slug(path.parse(file).name)}`;
+  const xs = await resize(input, path.join(outDir, `${name}-xs.webp`), 480, 84);
   const sm = await resize(input, path.join(outDir, `${name}-sm.webp`), 720, 84);
   const lg = await resize(input, path.join(outDir, `${name}.webp`), 1920, 90);
   return {
@@ -65,6 +66,8 @@ async function run({ category, file, input }) {
     category,
     title: titles[key] ?? path.parse(file).name.replace(/[-_]+/g, " "),
     src: `/work/${name}.webp`,
+    tiny: `/work/${name}-xs.webp`,
+    tinyWidth: xs.width,
     small: `/work/${name}-sm.webp`,
     smallWidth: sm.width,
     width: lg.width,

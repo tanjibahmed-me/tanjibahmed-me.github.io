@@ -1,4 +1,4 @@
-import type { Work } from "@/data/work";
+import { cardSet, type Work } from "@/data/work";
 import { Drift } from "./Drift";
 
 /** A drifting row of pictures that open full size. */
@@ -9,7 +9,7 @@ export const Rail = ({
   paused,
   itemClass,
   tilts = [0],
-  sizes,
+  heights: [desktop, phone],
   onOpen,
 }: {
   items: Work[];
@@ -18,7 +18,8 @@ export const Rail = ({
   paused: boolean;
   itemClass: string;
   tilts?: number[];
-  sizes: string;
+  /** Card height in px on wide screens and phones; must match itemClass. */
+  heights: [number, number];
   onOpen: (index: number) => void;
 }) => (
   <Drift label={label} reverse={reverse} paused={paused}>
@@ -41,8 +42,9 @@ export const Rail = ({
         >
           <img
             src={work.small}
-            srcSet={`${work.small} ${work.smallWidth}w, ${work.src} ${work.width}w`}
-            sizes={sizes}
+            srcSet={`${cardSet(work)}, ${work.src} ${work.width}w`}
+            // 240 keeps phones off the full-size files, which cost them memory.
+            sizes={`(min-width: 640px) ${Math.round((desktop * work.width) / work.height)}px, ${Math.min(240, Math.round((phone * work.width) / work.height))}px`}
             alt={work.title}
             width={work.width}
             height={work.height}
